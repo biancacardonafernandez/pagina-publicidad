@@ -42,7 +42,7 @@ function AdviceForm() {
     }
 
     if (!isSupabaseConfigured) {
-      setStatus('No se pudo registrar tu mensaje. Intenta nuevamente más tarde.')
+      setStatus('No se pudo guardar tu solicitud. Comprueba tu conexión e inténtalo nuevamente.')
       return
     }
 
@@ -57,7 +57,7 @@ function AdviceForm() {
         message: values.message.trim(),
       })
       if (error) {
-        setStatus('No se pudo registrar tu mensaje. Intenta nuevamente más tarde.')
+        setStatus('No se pudo guardar tu solicitud. Comprueba tu conexión e inténtalo nuevamente.')
         return
       }
 
@@ -65,7 +65,7 @@ function AdviceForm() {
       setValues(initialValues)
       setErrors({})
     } catch {
-      setStatus('No se pudo registrar tu mensaje. Intenta nuevamente más tarde.')
+      setStatus('No se pudo guardar tu solicitud. Comprueba tu conexión e inténtalo nuevamente.')
     } finally {
       setSubmitting(false)
     }

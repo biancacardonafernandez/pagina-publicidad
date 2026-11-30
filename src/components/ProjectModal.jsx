@@ -8,7 +8,7 @@ function ProjectModal({ project, onClose }) {
   }, [])
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div className="modal" role="dialog" aria-modal="true" aria-hidden="false" aria-labelledby="modalTitle">
       <button className="modal-backdrop" type="button" aria-label="Cerrar detalles del proyecto" onClick={onClose} />
       <div className="modal-content">
         <button className="modal-close" type="button" aria-label="Cerrar" ref={closeButtonRef} onClick={onClose}>&times;</button>

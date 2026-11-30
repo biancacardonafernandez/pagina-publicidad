@@ -39,8 +39,13 @@ jobs:
           VITE_SUPABASE_ANON_KEY: "sb_publishable_CBsru45LUlIBRhF-DLpZYg_zraxZ7bz"
         run: npm run build
 
-      - name: Add GitHub Pages route fallback
-        run: cp dist/index.html dist/404.html
+      - name: Add GitHub Pages route entrypoints
+        run: |
+          for route in servicios proyectos proceso nosotros contacto admin; do
+            mkdir -p "dist/$route"
+            cp dist/index.html "dist/$route/index.html"
+          done
+          cp dist/index.html dist/404.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
