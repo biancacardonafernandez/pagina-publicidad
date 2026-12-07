@@ -35,9 +35,12 @@ jobs:
 
       - name: Build
         env:
-          VITE_SUPABASE_URL: "https://kydpuvoaqcyfabggzswb.supabase.co"
-          VITE_SUPABASE_ANON_KEY: "sb_publishable_CBsru45LUlIBRhF-DLpZYg_zraxZ7bz"
-        run: npm run build
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          : "${VITE_SUPABASE_URL:?Missing GitHub secret VITE_SUPABASE_URL}"
+          : "${VITE_SUPABASE_ANON_KEY:?Missing GitHub secret VITE_SUPABASE_ANON_KEY}"
+          npm run build
 
       - name: Add GitHub Pages route entrypoints
         run: |

@@ -127,6 +127,18 @@ async function resolveProjectImage(project) {
   return { image: URL.createObjectURL(data), failed: false, objectUrl: true }
 }
 
+function formatProjectDate(value) {
+  if (!value) return 'Fecha no disponible'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return 'Fecha no disponible'
+  return new Intl.DateTimeFormat('es-BO', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date)
+}
+
 function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
@@ -141,7 +153,13 @@ function AppLayout() {
   useEffect(() => {
     if (location.hash) {
       window.requestAnimationFrame(() => {
-        document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()
+        const target = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+        if (!target) return
+        const headerHeight = document.querySelector('.nav-wrap')?.getBoundingClientRect().height ?? 0
+        window.scrollTo({
+          top: target.getBoundingClientRect().top + window.scrollY - headerHeight - 16,
+          behavior: 'smooth',
+        })
       })
     } else {
       window.scrollTo(0, 0)
@@ -233,7 +251,8 @@ function ProjectsPage() {
     return () => {
       document.body.style.overflow = ''
       window.removeEventListener('keydown', handleKeyDown)
-      projectTriggerRef.current?.focus()
+      const trigger = projectTriggerRef.current
+      if (trigger?.isConnected) trigger.focus()
     }
   }, [selectedProject])
 
@@ -271,7 +290,7 @@ function ProjectsPage() {
           description: project.descripcion,
           goal: project.descripcion,
           concept: project.descripcion,
-          contribution: `Publicado el ${project.creado_en ?? project.fecha}`,
+          contribution: `Publicado el ${formatProjectDate(project.creado_en ?? project.fecha)}`,
         })))
         setProjectsError(imageResults.some((result) => result.failed)
           ? 'Algunas imágenes no pudieron cargarse. Revisa que las rutas del bucket sean correctas y que los objetos publicados tengan permiso de lectura.'
