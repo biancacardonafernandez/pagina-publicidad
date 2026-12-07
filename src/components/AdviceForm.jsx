@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { submitContactMessage } from '../lib/contact.js'
-import { isSupabaseConfigured } from '../lib/supabase.js'
+import { isSupabaseConfigured } from '../lib/supabaseConfig.js'
 
 const initialValues = {
   name: '',
@@ -48,6 +47,7 @@ function AdviceForm() {
 
     setSubmitting(true)
     try {
+      const { submitContactMessage } = await import('../lib/contact.js')
       const { error } = await submitContactMessage({
         ...values,
         name: values.name.trim(),

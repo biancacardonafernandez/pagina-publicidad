@@ -1,16 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router'
-import AdviceForm from './components/AdviceForm.jsx'
-import AdminPage from './components/AdminPage.jsx'
-import ProjectCard from './components/ProjectCard.jsx'
-import ProjectModal from './components/ProjectModal.jsx'
 import ServiceCard from './components/ServiceCard.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
 import SiteHeader from './components/SiteHeader.jsx'
 import useReveal from './hooks/useReveal.js'
-import { getPublishedProjects } from './lib/projects.js'
-import { isSupabaseConfigured, supabase } from './lib/supabase.js'
 import './App.css'
+
+const AdviceForm = lazy(() => import('./components/AdviceForm.jsx'))
+const AdminPage = lazy(() => import('./components/AdminPage.jsx'))
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage.jsx'))
 
 const services = [
   {
@@ -64,14 +62,6 @@ const services = [
   },
 ]
 
-const filters = [
-  { label: 'Todos', value: 'all' },
-  { label: 'Branding', value: 'branding' },
-  { label: 'Redes sociales', value: 'redes' },
-  { label: 'Publicidad', value: 'publicidad' },
-  { label: 'Diseño', value: 'diseno' },
-]
-
 const processSteps = [
   ['01', 'Descubrimiento', 'Investigación, análisis y briefing detallado.'],
   ['02', 'Estrategia', 'Definición de objetivos, audiencia y KPIs.'],
@@ -80,64 +70,6 @@ const processSteps = [
   ['05', 'Revisión', 'Feedback, ajustes y optimizaciones.'],
   ['06', 'Entrega', 'Entregables finales y reporte de resultados.'],
 ]
-
-async function resolveProjectImage(project) {
-  const relatedFile = project.project_files?.[0]?.clave_almacenamiento
-  let reference = typeof relatedFile === 'string' && relatedFile.trim()
-    ? relatedFile.trim()
-    : typeof project.imagen === 'string' ? project.imagen.trim() : ''
-  if (!reference) return { image: '', failed: true }
-
-  if (/^https?:\/\//i.test(reference)) {
-    try {
-      const url = new URL(reference)
-      const configuredOrigin = new URL(import.meta.env.VITE_SUPABASE_URL).origin
-      const objectRoute = '/storage/v1/object/'
-      if (url.origin === configuredOrigin && url.pathname.includes(objectRoute)) {
-        const objectParts = url.pathname.slice(url.pathname.indexOf(objectRoute) + objectRoute.length).split('/')
-        const routeType = objectParts.shift()
-        const bucket = objectParts.shift()
-        if (['public', 'authenticated', 'sign'].includes(routeType) && bucket === 'project-private-images') {
-          // Ignore signed/public URL tokens for the private bucket; re-check RLS
-          // with the authenticated Storage download request instead.
-          reference = objectParts.map((part) => decodeURIComponent(part)).join('/')
-        } else {
-          if (url.protocol !== 'https:' || project.estado !== 'publicado') {
-            return { image: '', failed: project.estado === 'publicado' }
-          }
-          return { image: url.href, failed: false }
-        }
-      } else {
-        // Public image URLs are valid for published portfolio items. Draft images
-        // must use a path in the private bucket so their URL cannot bypass Storage RLS.
-        if (url.protocol !== 'https:' || project.estado !== 'publicado') {
-          return { image: '', failed: project.estado === 'publicado' }
-        }
-        return { image: url.href, failed: false }
-      }
-    } catch {
-      return { image: '', failed: true }
-    }
-  }
-
-  const { data, error } = await supabase.storage
-    .from('project-private-images')
-    .download(reference)
-  if (error || !data) return { image: '', failed: true }
-  return { image: URL.createObjectURL(data), failed: false, objectUrl: true }
-}
-
-function formatProjectDate(value) {
-  if (!value) return 'Fecha no disponible'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return 'Fecha no disponible'
-  return new Intl.DateTimeFormat('es-BO', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date)
-}
 
 function App() {
   return (
@@ -170,16 +102,18 @@ function AppLayout() {
     <>
       <SiteHeader />
       <main>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/servicios" element={<ServicesPage />} />
-          <Route path="/proyectos" element={<ProjectsPage />} />
-          <Route path="/proceso" element={<ProcessPage />} />
-          <Route path="/nosotros" element={<AboutPage />} />
-          <Route path="/contacto" element={<ContactPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <Suspense fallback={<div className="container section" role="status">Cargando sección…</div>}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/servicios" element={<ServicesPage />} />
+            <Route path="/proyectos" element={<ProjectsPage />} />
+            <Route path="/proceso" element={<ProcessPage />} />
+            <Route path="/nosotros" element={<AboutPage />} />
+            <Route path="/contacto" element={<ContactPage />} />
+            <Route path="/admin" element={<AdminPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
       </main>
       <SiteFooter />
     </>
@@ -202,7 +136,14 @@ function HomePage() {
           </div>
         </div>
         <div className="hero-visual" aria-hidden="true">
-          <img src="https://i.pinimg.com/1200x/00/9f/b2/009fb2f8fb2d0c1de658461d3dbc93b8.jpg" alt="" />
+          <img
+            src="https://i.pinimg.com/1200x/00/9f/b2/009fb2f8fb2d0c1de658461d3dbc93b8.jpg"
+            alt=""
+            width="1026"
+            height="1602"
+            fetchPriority="high"
+            decoding="async"
+          />
         </div>
       </div>
     </section>
@@ -228,124 +169,6 @@ function ServicesPage() {
         </div>
       </div>
     </section>
-  )
-}
-
-function ProjectsPage() {
-  const [databaseProjects, setDatabaseProjects] = useState(null)
-  const [projectsError, setProjectsError] = useState('')
-  const [activeFilter, setActiveFilter] = useState('all')
-  const [selectedProject, setSelectedProject] = useState(null)
-  const projectTriggerRef = useRef(null)
-
-  useEffect(() => {
-    if (!selectedProject) return undefined
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setSelectedProject(null)
-    }
-
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', handleKeyDown)
-      const trigger = projectTriggerRef.current
-      if (trigger?.isConnected) trigger.focus()
-    }
-  }, [selectedProject])
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) {
-      setDatabaseProjects([])
-      setProjectsError('No se pudo cargar el catálogo. Comprueba la configuración de Supabase.')
-      return undefined
-    }
-    let active = true
-    const objectUrls = []
-    const loadProjects = async () => {
-      setProjectsError('')
-      const { data, error } = await getPublishedProjects()
-      if (error) {
-        if (active) {
-          setDatabaseProjects([])
-          setProjectsError('No se pudieron cargar los proyectos. Intenta nuevamente más tarde.')
-        }
-        return
-      }
-      const imageResults = await Promise.all(data.map(async (project) => {
-        const result = await resolveProjectImage(project)
-        if (result.objectUrl) objectUrls.push(result.image)
-        return { project, ...result }
-      }))
-      if (active) {
-        setDatabaseProjects(imageResults.map(({ project, image }) => ({
-          ...project,
-          image,
-          alt: `Imagen de ${project.titulo}`,
-          title: project.titulo,
-          category: project.categoria,
-          label: filters.find((filter) => filter.value === project.categoria)?.label ?? project.categoria,
-          description: project.descripcion,
-          goal: project.descripcion,
-          concept: project.descripcion,
-          contribution: `Publicado el ${formatProjectDate(project.creado_en ?? project.fecha)}`,
-        })))
-        setProjectsError(imageResults.some((result) => result.failed)
-          ? 'Algunas imágenes no pudieron cargarse. Revisa que las rutas del bucket sean correctas y que los objetos publicados tengan permiso de lectura.'
-          : '')
-      } else objectUrls.forEach((imageUrl) => URL.revokeObjectURL(imageUrl))
-    }
-    loadProjects()
-    return () => {
-      active = false
-      objectUrls.forEach((imageUrl) => URL.revokeObjectURL(imageUrl))
-    }
-  }, [])
-
-  const openProject = (project, event) => {
-    projectTriggerRef.current = event.currentTarget
-    setSelectedProject(project)
-  }
-
-  const sourceProjects = databaseProjects ?? []
-  const visibleProjects = activeFilter === 'all'
-    ? sourceProjects
-    : sourceProjects.filter((project) => project.category === activeFilter)
-  return (
-    <>
-      <section id="proyectos" className="section alt">
-          <div className="container">
-            <h3>Proyectos</h3>
-            <p className="lead">Una selección de ejercicios conceptuales y propuestas visuales para distintas necesidades de comunicación.</p>
-            <div className="filters-wrap">
-              <div className="filters" aria-label="Filtrar proyectos">
-                {filters.map((filter) => (
-                  <button
-                    className={`filter${activeFilter === filter.value ? ' active' : ''}`}
-                    type="button"
-                    key={filter.value}
-                    aria-pressed={activeFilter === filter.value}
-                    onClick={() => setActiveFilter(filter.value)}
-                  >
-                    {filter.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="projects-grid" aria-live="polite">
-              {projectsError && <p className="lead" role="alert">{projectsError}</p>}
-              {isSupabaseConfigured && databaseProjects === null && <p className="lead" role="status">Cargando proyectos…</p>}
-              {visibleProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} onOpen={openProject} />
-              ))}
-              {isSupabaseConfigured && databaseProjects !== null && visibleProjects.length === 0 && <p className="lead">No hay proyectos publicados en esta categoría todavía.</p>}
-            </div>
-          </div>
-      </section>
-      {selectedProject && <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />}
-    </>
   )
 }
 
@@ -398,7 +221,9 @@ function ContactPage() {
           <div className="container">
             <h3>¿No sabes por dónde empezar?</h3>
             <p className="lead">Cuéntanos sobre tu proyecto y te ayudaremos a encontrar una estrategia.</p>
-            <AdviceForm />
+            <Suspense fallback={<p className="lead" role="status">Cargando formulario…</p>}>
+              <AdviceForm />
+            </Suspense>
           </div>
       </section>
       <section id="contacto" className="section">

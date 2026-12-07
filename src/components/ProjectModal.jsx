@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
+import ProjectImage from './ProjectImage.jsx'
 
-function ProjectModal({ project, onClose }) {
+function ProjectModal({ project, onClose, onImageError }) {
   const closeButtonRef = useRef(null)
 
   useEffect(() => {
@@ -12,7 +13,7 @@ function ProjectModal({ project, onClose }) {
       <button className="modal-backdrop" type="button" aria-label="Cerrar detalles del proyecto" onClick={onClose} />
       <div className="modal-content">
         <div className="modal-project">
-          <img className="modal-image" src={project.image} alt={project.alt} />
+          <ProjectImage className="modal-image" project={project} eager onImageError={onImageError} />
           <div className="modal-body">
             <div className="modal-heading">
               <h2 id="modalTitle">{project.title}</h2>
