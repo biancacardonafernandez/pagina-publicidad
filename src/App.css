@@ -41,7 +41,8 @@ h3{font-family:'Playfair Display',serif;font-size:2.2rem;margin-bottom:.5rem}
 .brand{font-family:'Playfair Display',serif;font-size:4rem;margin:0;color:var(--accent-2)}
 .eyebrow{font-size:1.5rem;margin:0 0 1rem 0;color:var(--white)}
 .lead{color:var(--muted)}
-.hero-visual img{width:100%;border-radius:var(--radius)}
+.hero-visual{display:grid;place-items:center;min-width:0}
+.hero-visual img{width:auto;max-width:100%;height:auto;max-height:min(68vh,520px);max-height:min(68svh,520px);object-fit:contain;border-radius:var(--radius)}
 .hero-actions{display:flex;gap:1rem;margin-top:1rem}
 
 /* CARDS */
@@ -181,6 +182,7 @@ h3{font-family:'Playfair Display',serif;font-size:2.2rem;margin-bottom:.5rem}
 /* Responsive */
 @media(max-width:900px){
   .hero-grid{grid-template-columns:1fr}
+  .hero-visual img{max-height:min(62vh,460px);max-height:min(62svh,460px)}
   .cards{grid-template-columns:repeat(2,1fr)}
   .projects-grid{grid-template-columns:repeat(4,1fr);gap:1rem}
   .project{grid-column:span 2}
@@ -197,6 +199,7 @@ h3{font-family:'Playfair Display',serif;font-size:2.2rem;margin-bottom:.5rem}
   .reveal{opacity:1;transform:none}
 }
 @media(max-width:600px){
+  .hero-visual img{max-height:min(58vh,400px);max-height:min(58svh,400px)}
   .nav-links{display:none;position:absolute;left:0;right:0;top:100%;padding:1rem 2rem 1.5rem;flex-direction:column;align-items:stretch;background:#071021;border-bottom:1px solid rgba(255,255,255,.08)}
   .nav-links.open{display:flex}
   .burger{display:block}
