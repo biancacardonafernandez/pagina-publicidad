@@ -135,18 +135,6 @@ function HomePage() {
             <Link className="btn primary" to="/contacto#asesoramiento">Quiero asesoramiento</Link>
           </div>
         </div>
-        <div className="hero-visual" aria-hidden="true">
-          <img
-            src="https://i.pinimg.com/1200x/00/9f/b2/009fb2f8fb2d0c1de658461d3dbc93b8.jpg"
-            srcSet="https://i.pinimg.com/474x/00/9f/b2/009fb2f8fb2d0c1de658461d3dbc93b8.jpg 474w, https://i.pinimg.com/736x/00/9f/b2/009fb2f8fb2d0c1de658461d3dbc93b8.jpg 736w, https://i.pinimg.com/1200x/00/9f/b2/009fb2f8fb2d0c1de658461d3dbc93b8.jpg 1200w"
-            sizes="(max-width: 900px) calc(100vw - 4rem), 420px"
-            alt=""
-            width="1026"
-            height="1602"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </div>
       </div>
     </section>
   )
